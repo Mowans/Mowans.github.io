@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": "cv-skills-20261112-8734c8a53f82",
-  "updatedAt": "2026-11-11T16:39:11Z",
+  "revision": "aaai-accepted-20261202",
+  "updatedAt": "2026-12-02T07:16:52Z",
   "cv": {
     "path": "assets/Junyao_Huang_CV.pdf",
     "fileName": "Junyao_Huang_CV_Skills_Updated.pdf",
@@ -73,7 +73,7 @@
         "zh": "2026.04 — 2026.07",
         "en": "2026.04 — 2026.07"
       },
-      "status": "phase1",
+      "status": "accepted",
       "venue": "AAAI 2027",
       "customStatus": {
         "zh": "",

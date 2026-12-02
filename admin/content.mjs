@@ -2,7 +2,7 @@ export const CV_PATH = 'assets/Junyao_Huang_CV.pdf';
 export const MAX_PDF_BYTES = 10 * 1024 * 1024;
 export const STATUSES = {
   under_review: ['审稿中', 'Under review'], phase1: ['已通过 Phase 1', 'Passed Phase 1'],
-  accepted: ['已录用', 'Accepted'], published: ['已发表', 'Published'],
+  accepted: ['已接受', 'Accepted'], published: ['已发表', 'Published'],
   in_preparation: ['论文准备中', 'Manuscript in preparation'],
   in_progress: ['进行中', 'In progress'], completed: ['已完成', 'Completed'], custom: ['自定义', 'Custom']
 };
