@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": "aaai-accepted-20261202",
-  "updatedAt": "2026-12-02T07:16:52Z",
+  "revision": "aaai-first-20261202",
+  "updatedAt": "2026-12-02T07:20:37Z",
   "cv": {
     "path": "assets/Junyao_Huang_CV.pdf",
     "fileName": "Junyao_Huang_CV_Skills_Updated.pdf",
@@ -9,51 +9,6 @@
     "size": 474412
   },
   "projects": [
-    {
-      "id": "event-navigation",
-      "visible": true,
-      "title": {
-        "zh": "基于事件光流与强化学习的轮式机器人自主避障",
-        "en": "Event-based optical flow for robot obstacle avoidance"
-      },
-      "summary": {
-        "zh": "让机器人在避障后及时回到参考路线并恢复指令速度。通过模仿学习与约束强化学习，训练融合视觉运动、自身状态和速度指令的循环策略。",
-        "en": "Learning to avoid obstacles while recovering the reference route and commanded speed. A recurrent policy combines visual motion, robot state, and velocity commands through imitation learning and constrained reinforcement learning."
-      },
-      "role": {
-        "zh": "第一作者研究",
-        "en": "First-author research"
-      },
-      "period": {
-        "zh": "2026.05 — 2026.09",
-        "en": "2026.05 — 2026.09"
-      },
-      "status": "under_review",
-      "venue": "ICRA 2027",
-      "customStatus": {
-        "zh": "",
-        "en": ""
-      },
-      "category": "event",
-      "illustration": "navigation",
-      "metric": {
-        "value": "60.5%",
-        "label": {
-          "zh": "200 个固定验证场景中的通行成功率，指令速度 2.0 m/s",
-          "en": "success across 200 fixed validation scenes at 2.0 m/s"
-        }
-      },
-      "details": {
-        "zh": "在 Isaac Sim / EVIS 中构建 RandomObstacleNav；冻结的 TID 将事件转换为光流，CNN + MLP + GRU 策略输出速度保留系数与目标偏航角速度。训练采用 Oracle-DWA → BC → DAgger → 约束 PPO，配合特权奖励/成本双头 Critic，以 Reference Flow 训练、Event Flow 推理。\n\n在所测配置下，通行成功率较 iPlanner、NavDP 分别高 29.5、52.0 个百分点。另完成室内楼道与室外广场的真机闭环避障验证。",
-        "en": "Built RandomObstacleNav in Isaac Sim / EVIS. A frozen TID front end converts events to optical flow, while a CNN + MLP + GRU policy predicts a speed-retention factor and target yaw rate. Training follows Oracle-DWA → BC → DAgger → constrained PPO, with a privileged reward/cost dual-head critic; Reference Flow is used in training and Event Flow at inference.\n\nIn the tested configurations, success was 29.5 and 52.0 percentage points above iPlanner and NavDP, respectively. Separate real-world closed-loop avoidance tests were completed in an indoor corridor and an outdoor plaza."
-      },
-      "links": {
-        "paper": "",
-        "code": "",
-        "project": "",
-        "video": "https://mowans.github.io/assets/EventFlow_ICRA27_Submission.mp4"
-      }
-    },
     {
       "id": "safe-planning",
       "visible": true,
@@ -97,6 +52,51 @@
         "code": "",
         "project": "",
         "video": "https://mowans.github.io/assets/completion_frontier_90s_clean.mp4"
+      }
+    },
+    {
+      "id": "event-navigation",
+      "visible": true,
+      "title": {
+        "zh": "基于事件光流与强化学习的轮式机器人自主避障",
+        "en": "Event-based optical flow for robot obstacle avoidance"
+      },
+      "summary": {
+        "zh": "让机器人在避障后及时回到参考路线并恢复指令速度。通过模仿学习与约束强化学习，训练融合视觉运动、自身状态和速度指令的循环策略。",
+        "en": "Learning to avoid obstacles while recovering the reference route and commanded speed. A recurrent policy combines visual motion, robot state, and velocity commands through imitation learning and constrained reinforcement learning."
+      },
+      "role": {
+        "zh": "第一作者研究",
+        "en": "First-author research"
+      },
+      "period": {
+        "zh": "2026.05 — 2026.09",
+        "en": "2026.05 — 2026.09"
+      },
+      "status": "under_review",
+      "venue": "ICRA 2027",
+      "customStatus": {
+        "zh": "",
+        "en": ""
+      },
+      "category": "event",
+      "illustration": "navigation",
+      "metric": {
+        "value": "60.5%",
+        "label": {
+          "zh": "200 个固定验证场景中的通行成功率，指令速度 2.0 m/s",
+          "en": "success across 200 fixed validation scenes at 2.0 m/s"
+        }
+      },
+      "details": {
+        "zh": "在 Isaac Sim / EVIS 中构建 RandomObstacleNav；冻结的 TID 将事件转换为光流，CNN + MLP + GRU 策略输出速度保留系数与目标偏航角速度。训练采用 Oracle-DWA → BC → DAgger → 约束 PPO，配合特权奖励/成本双头 Critic，以 Reference Flow 训练、Event Flow 推理。\n\n在所测配置下，通行成功率较 iPlanner、NavDP 分别高 29.5、52.0 个百分点。另完成室内楼道与室外广场的真机闭环避障验证。",
+        "en": "Built RandomObstacleNav in Isaac Sim / EVIS. A frozen TID front end converts events to optical flow, while a CNN + MLP + GRU policy predicts a speed-retention factor and target yaw rate. Training follows Oracle-DWA → BC → DAgger → constrained PPO, with a privileged reward/cost dual-head critic; Reference Flow is used in training and Event Flow at inference.\n\nIn the tested configurations, success was 29.5 and 52.0 percentage points above iPlanner and NavDP, respectively. Separate real-world closed-loop avoidance tests were completed in an indoor corridor and an outdoor plaza."
+      },
+      "links": {
+        "paper": "",
+        "code": "",
+        "project": "",
+        "video": "https://mowans.github.io/assets/EventFlow_ICRA27_Submission.mp4"
       }
     },
     {
