@@ -5,8 +5,8 @@
   <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' https:; connect-src 'self' https://api.github.com https://mowans.github.io; frame-src 'self' blob:; base-uri 'self'; form-action 'none'; object-src 'none'">
   <meta name="theme-color" content="#f8f9f6"><title>主页管理 · Junyao Huang</title>
-  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="admin.css?v=1">
-  <script src="admin.mjs?v=2" type="module"></script>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="admin.css?v=3">
+  <script src="admin.mjs?v=3" type="module"></script>
 </head>
 <body>
   <header class="topbar"><div class="brand"><a href="../?lang=zh" class="monogram" aria-label="查看主页">jh.</a><span class="brand-divider"></span><span>主页管理</span></div><div class="account"><span id="connection-status" class="connection-status">尚未连接 GitHub</span><button id="connect-button" class="button compact">连接 GitHub</button><button id="disconnect-button" class="button compact" hidden>断开连接</button><a class="view-site" href="../?lang=zh" target="_blank" rel="noopener noreferrer">查看主页 ↗</a></div></header>
@@ -42,7 +42,25 @@
         </form>
       </section>
     </div>
-    <section id="cv-panel" class="cv-panel" hidden aria-labelledby="cv-title"><div class="cv-intro"><p class="eyebrow">CURRICULUM VITAE</p><h2 id="cv-title">更新你的简历</h2><p class="muted">选择新 PDF，发布后主页的下载按钮会自动指向新版本。</p></div><div class="current-cv"><div class="file-icon">PDF</div><div><strong>当前线上简历</strong><p id="current-cv-info" class="muted">Junyao_Huang_CV.pdf</p></div><a href="../assets/Junyao_Huang_CV.pdf" target="_blank" rel="noopener noreferrer" class="button quiet">查看 ↗</a></div><label class="upload-zone" for="cv-file"><span class="upload-icon">↑</span><strong>选择新的简历 PDF</strong><span>点击选择文件，最大 10 MB</span><input id="cv-file" type="file" accept="application/pdf,.pdf" disabled></label><div id="pending-cv" class="pending-cv" hidden><div><strong id="pending-cv-name"></strong><p id="pending-cv-size" class="muted"></p></div><button id="clear-cv" class="button quiet">取消替换</button></div><p class="help">上传的简历将供所有访客下载。新 PDF 只在当前页面暂存，刷新后需要重新选择。替换简历不会自动修改项目文字。</p></section>
+    <section id="cv-panel" class="cv-panel" hidden aria-labelledby="cv-title">
+      <div class="cv-intro"><p class="eyebrow">CURRICULUM VITAE</p><h2 id="cv-title">更新简历</h2><p class="muted">可以只替换一份，也可以同时更新中英文简历。每份 PDF 最大 10 MB。</p></div>
+      <div id="cv-files"></div>
+      <template id="cv-slot">
+        <section class="cv-version">
+          <div class="current-cv">
+            <div class="file-icon">PDF</div>
+            <div><strong></strong><p class="current-file muted"></p></div>
+            <a target="_blank" rel="noopener noreferrer" class="button quiet">查看 ↗</a>
+          </div>
+          <label class="upload-zone"><span class="upload-icon" aria-hidden="true">↑</span><strong></strong><input type="file" accept="application/pdf,.pdf" disabled></label>
+          <div class="pending-cv" hidden>
+            <div><strong></strong><p class="muted"></p></div>
+            <button type="button" class="button quiet">取消替换</button>
+          </div>
+        </section>
+      </template>
+      <p class="help">发布后，访客可从主页下载简历。尚未发布的 PDF 只在当前页面暂存，刷新后需要重新选择。替换简历不会自动修改项目文字。</p>
+    </section>
     <div class="utility-row"><span>文字草稿仅保存在这台设备上。</span><div class="row-actions"><button id="export-draft" class="text-button" disabled>导出草稿</button><label class="text-button import-label">导入草稿<input id="import-draft" type="file" accept="application/json,.json" disabled></label><button id="reload-content" class="text-button">载入最新内容</button></div></div>
   </main>
   <footer class="actionbar"><div><span id="change-summary">尚未修改</span><p>发布后通常需要等待几分钟。</p></div><div class="row-actions"><button id="preview-button" class="button" disabled>预览主页</button><button id="publish-button" class="button primary" disabled>发布更改 ↗</button></div></footer>

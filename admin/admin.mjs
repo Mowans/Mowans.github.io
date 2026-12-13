@@ -1,12 +1,13 @@
-import {STATUSES,CATEGORIES,CV_PATH,newProject,normalizeContent,renderSite,statusLabel,validatePDF,escapeHTML} from './content.mjs?v=2';
-import {GitHubClient,ConflictError,UncertainError,SITE} from './github.mjs?v=2';
+import {STATUSES,CATEGORIES,CV_FILES,newProject,normalizeContent,renderSite,statusLabel,validatePDF,escapeHTML} from './content.mjs?v=3';
+import {GitHubClient,ConflictError,UncertainError,SITE} from './github.mjs?v=3';
 
 if(window.top!==window.self){document.body.textContent='请在独立窗口中打开主页管理页面。';throw new Error('Framing disabled');}
 const $=selector=>document.querySelector(selector);
 const client=new GitHubClient();
 const DRAFT_KEY='junyao-homepage-draft-v1';
 const clone=value=>structuredClone(value);
-const state={data:null,baseline:null,baselineRevision:null,template:'',snapshot:null,selectedId:null,pdf:null,pdfBytes:null,busy:false,remoteChanged:false,savedDraft:null,pending:null,storageOK:true};
+const state={data:null,baseline:null,baselineRevision:null,template:'',snapshot:null,selectedId:null,resumes:{},busy:false,remoteChanged:false,savedDraft:null,pending:null,storageOK:true};
+const hasResumes=()=>Object.keys(state.resumes).length>0;
 let saveTimer,pollGeneration=0;
 
 function notice(message,error=false,link=null){
@@ -14,7 +15,7 @@ function notice(message,error=false,link=null){
   if(link){const a=document.createElement('a');a.textContent=link.label;a.href=link.href;a.target='_blank';a.rel='noopener noreferrer';element.append(a);}
 }
 function current(){return state.data?.projects.find(p=>p.id===state.selectedId);}
-function dirty(){return Boolean(state.data && (JSON.stringify(state.data.projects)!==JSON.stringify(state.baseline?.projects) || state.pdf));}
+function dirty(){return Boolean(state.data && (JSON.stringify(state.data.projects)!==JSON.stringify(state.baseline?.projects) || hasResumes()));}
 function setBusy(value){
   state.busy=value;
   document.querySelectorAll('.shell input,.shell textarea,.shell select,.shell button,.actionbar button,.topbar button').forEach(el=>el.disabled=value);
@@ -29,15 +30,14 @@ function updateSummary(){
   const editLocked=state.busy||Boolean(state.pending)||awaitingDraft;
   $('#draft-state').textContent=state.pending?'发布结果待确认':changed?(state.storageOK?'草稿已保存在本机':'草稿尚未保存，请导出备份'):'已载入当前内容';
   $('#draft-state').classList.toggle('changed',changed);
-  $('#change-summary').textContent=state.pending?'请核对上次发布结果':changed?`有待发布的更改${state.pdf?' · 含新简历':''}`:'尚未修改';
+  $('#change-summary').textContent=state.pending?'请核对上次发布结果':changed?`有待发布的更改${hasResumes()?' · 含新简历':''}`:'尚未修改';
   $('#publish-button').textContent=state.pending?'核对发布结果':client.connected?'发布更改 ↗':'连接并发布 ↗';
   $('#publish-button').disabled=state.busy||awaitingDraft||state.remoteChanged||(!changed&&!state.pending);
   $('#preview-button').disabled=state.busy;
   $('#add-project').disabled=editLocked;
   $('#export-draft').disabled=state.busy||awaitingDraft;
   $('#import-draft').disabled=editLocked;
-  $('#cv-file').disabled=editLocked;
-  $('#clear-cv').disabled=editLocked;
+  document.querySelectorAll('#cv-files input,#cv-files button').forEach(el=>el.disabled=editLocked);
   const i=state.data.projects.findIndex(p=>p.id===state.selectedId);
   $('#move-up').disabled=editLocked||i<=0;
   $('#move-down').disabled=editLocked||i<0||i===state.data.projects.length-1;
@@ -77,16 +77,49 @@ function selectProject(id){
   }
   renderList();
 }
+const cvRows=new Map();
+for(const [key,file] of Object.entries(CV_FILES)){
+  const row=$('#cv-slot').content.firstElementChild.cloneNode(true);
+  const input=row.querySelector('input');
+  row.querySelector('.current-cv strong').textContent=file.zh;
+  row.querySelector('a').setAttribute('aria-label',`查看线上${file.zh}`);
+  row.querySelector('.upload-zone strong').textContent=`选择新的${file.zh} PDF`;
+  input.id=key==='cv'?'cv-file':'cv-file-en';
+  input.addEventListener('change',async()=>{
+    const pdf=input.files[0];
+    if(!pdf)return;
+    setBusy(true);
+    try{
+      const bytes=await validatePDF(pdf);
+      state.resumes[key]={pdf,bytes};
+      showCV();changed();notice(`${file.zh}已选好，发布后即可从主页下载。`);
+    }catch(error){notice(error.message,true);}
+    finally{input.value='';setBusy(false);}
+  });
+  const clear=row.querySelector('button');
+  clear.setAttribute('aria-label',`取消替换${file.zh}`);
+  clear.addEventListener('click',()=>{delete state.resumes[key];showCV();changed();});
+  cvRows.set(key,row);
+  $('#cv-files').append(row);
+}
 function showCV(){
-  const cv=state.baseline?.cv;
-  $('#current-cv-info').textContent=cv?`${cv.fileName} · ${(cv.size/1024).toFixed(0)} KB`:'Junyao_Huang_CV.pdf';
-  $('.current-cv a').href=`../${CV_PATH}?v=${encodeURIComponent(cv?.updatedAt||'')}`;
-  $('#pending-cv').hidden=!state.pdf;
-  if(state.pdf){$('#pending-cv-name').textContent=state.pdf.name;$('#pending-cv-size').textContent=`${(state.pdf.size/1024).toFixed(0)} KB · 等待发布`;}updateSummary();
+  for(const [key,row] of cvRows){
+    const currentFile=state.baseline[key];
+    row.querySelector('.current-file').textContent=`${currentFile.fileName} · ${(currentFile.size/1024).toFixed(0)} KB`;
+    row.querySelector('a').href=`../${currentFile.path}?v=${encodeURIComponent(currentFile.updatedAt)}`;
+    const pending=row.querySelector('.pending-cv');
+    const pdf=state.resumes[key]?.pdf;
+    pending.hidden=!pdf;
+    if(pdf){
+      pending.querySelector('strong').textContent=pdf.name;
+      pending.querySelector('p').textContent=`${(pdf.size/1024).toFixed(0)} KB · 等待发布`;
+    }
+  }
+  updateSummary();
 }
 function install(data,template){
-  state.data=clone(data);state.baseline=clone(data);state.baselineRevision=data.revision;state.template=template;state.selectedId=data.projects[0]?.id??null;state.remoteChanged=false;state.pdf=null;state.pdfBytes=null;state.pending=null;
-  $('#cv-file').value='';selectProject(state.selectedId);showCV();
+  state.data=clone(data);state.baseline=clone(data);state.baselineRevision=data.revision;state.template=template;state.selectedId=data.projects[0]?.id??null;state.remoteChanged=false;state.resumes={};state.pending=null;
+  selectProject(state.selectedId);showCV();
 }
 async function loadPublished(){
   const [response,template]=await Promise.all([fetch('../content/site.json',{cache:'no-store'}),fetch('../index.html',{cache:'no-store'})]);
@@ -140,16 +173,23 @@ function review(){
   const additions=after.filter(p=>!before.some(old=>old.id===p.id)).length;
   const removals=before.filter(p=>!after.some(next=>next.id===p.id)).length;
   const edits=after.filter(p=>{const old=before.find(item=>item.id===p.id);return old&&JSON.stringify(p)!==JSON.stringify(old);}).length;
-  const items=[`主页将展示 ${after.filter(p=>p.visible).length} 个项目`,additions?`新增 ${additions} 个项目`:null,edits?`修改 ${edits} 个项目`:null,removals?`移除 ${removals} 个项目`:null,JSON.stringify(before.map(p=>p.id))!==JSON.stringify(after.map(p=>p.id))?'更新项目展示顺序':null,state.pdf?`替换简历：${state.pdf.name}`:null].filter(Boolean);
+  const items=[`主页将展示 ${after.filter(p=>p.visible).length} 个项目`,additions?`新增 ${additions} 个项目`:null,edits?`修改 ${edits} 个项目`:null,removals?`移除 ${removals} 个项目`:null,JSON.stringify(before.map(p=>p.id))!==JSON.stringify(after.map(p=>p.id))?'更新项目展示顺序':null,...Object.entries(state.resumes).map(([key,{pdf}])=>`替换${CV_FILES[key].zh} · ${pdf.name}`)].filter(Boolean);
   $('#publish-review').replaceChildren(...items.map(value=>{const li=document.createElement('li');li.textContent=value;return li;}));
   $('#publish-progress').textContent='所有内容将在同一次发布中更新。';$('#publish-dialog').showModal();
 }
 async function publish(){
   if(state.busy)return;setBusy(true);$('#publish-dialog').querySelectorAll('button').forEach(b=>b.disabled=true);
   const next=clone(state.data);next.revision=crypto.randomUUID();next.updatedAt=new Date().toISOString();
-  if(state.pdf)next.cv={path:CV_PATH,fileName:state.pdf.name,size:state.pdf.size,updatedAt:next.updatedAt};
+  const uploads={};
+  for(const [key,{path}] of Object.entries(CV_FILES)){
+    const selected=state.resumes[key];
+    if(selected){
+      next[key]={path,fileName:selected.pdf.name,size:selected.pdf.size,updatedAt:next.updatedAt};
+      uploads[key]=selected.bytes;
+    }else next[key]=state.snapshot.data[key];
+  }
   try{
-    const result=await client.publish(state.snapshot,next,state.pdfBytes,message=>$('#publish-progress').textContent=message);
+    const result=await client.publish(state.snapshot,next,uploads,message=>$('#publish-progress').textContent=message);
     success(result);
   }catch(error){
     if(error instanceof UncertainError){state.pending={sha:error.sha,data:next};saveDraft();}
@@ -217,8 +257,6 @@ $('#disconnect-button').addEventListener('click',()=>{client.disconnect();state.
 $('#preview-button').addEventListener('click',()=>preview());$('#preview-zh').addEventListener('click',()=>preview('zh'));$('#preview-en').addEventListener('click',()=>preview('en'));
 $('#publish-button').addEventListener('click',review);$('#confirm-publish').addEventListener('click',publish);
 $('#export-draft').addEventListener('click',downloadDraft);$('#reload-content').addEventListener('click',reloadContent);
-$('#cv-file').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;setBusy(true);try{const bytes=await validatePDF(file);state.pdf=file;state.pdfBytes=bytes;showCV();changed();notice('新简历已准备好，点击“发布更改”后才会替换线上版本。');}catch(error){event.target.value='';notice(error.message,true);}finally{setBusy(false);}});
-$('#clear-cv').addEventListener('click',()=>{state.pdf=null;state.pdfBytes=null;$('#cv-file').value='';showCV();changed();});
 $('#restore-draft').addEventListener('click',()=>{try{const draft=state.savedDraft;state.data=normalizeContent(draft.data,{draft:true});state.baselineRevision=draft.baseRevision;state.pending=draft.pending??null;state.remoteChanged=state.baseline.revision!==draft.baseRevision&&!state.pending;selectProject(state.data.projects[0]?.id??null);$('#draft-banner').hidden=true;saveDraft();notice(state.remoteChanged?'草稿与线上版本不同，请导出备份后载入最新内容核对。':'已恢复文字草稿。未发布的 PDF 需要重新选择。',state.remoteChanged);}catch(error){notice(error.message,true);}});
 $('#discard-draft').addEventListener('click',()=>{state.savedDraft=null;$('#draft-banner').hidden=true;saveDraft();});
 $('#import-draft').addEventListener('change',async event=>{
@@ -231,7 +269,7 @@ $('#import-draft').addEventListener('change',async event=>{
     state.data.projects=data.projects;selectProject(state.data.projects[0]?.id??null);changed();notice('草稿已导入，请核对后发布。');
   }catch(error){notice(error instanceof SyntaxError?'无法读取草稿，请选择正确的 JSON 草稿文件。':error.message,true);}
 });
-window.addEventListener('beforeunload',event=>{saveDraft();if(state.pdf||state.busy||!state.storageOK){event.preventDefault();event.returnValue='';}});
+window.addEventListener('beforeunload',event=>{saveDraft();if(hasResumes()||state.busy||!state.storageOK){event.preventDefault();event.returnValue='';}});
 try{
   await loadPublished();
   try{const raw=localStorage.getItem(DRAFT_KEY);if(raw){const record=JSON.parse(raw);if(record.format==='junyao-homepage-draft'&&record.version===1){normalizeContent(record.data,{draft:true});state.savedDraft=record;$('#draft-banner').hidden=false;}}}catch{notice('无法恢复本机草稿，已载入线上内容。',true);}

@@ -1,12 +1,18 @@
 {
   "schemaVersion": 1,
-  "revision": "aaai-first-20261202",
-  "updatedAt": "2026-12-02T07:20:37Z",
+  "revision": "bilingual-cv-flight-20261213",
+  "updatedAt": "2026-12-13T06:18:57Z",
   "cv": {
     "path": "assets/Junyao_Huang_CV.pdf",
-    "fileName": "Junyao_Huang_CV_Skills_Updated.pdf",
-    "updatedAt": "2026-11-11T16:39:11Z",
-    "size": 474412
+    "fileName": "个人简历.pdf",
+    "updatedAt": "2026-12-13T06:18:57Z",
+    "size": 398264
+  },
+  "cvEn": {
+    "path": "assets/Junyao_Huang_CV_EN.pdf",
+    "fileName": "Junyao_Huang_Robotics_Resume_EN.pdf",
+    "updatedAt": "2026-12-13T06:18:57Z",
+    "size": 143223
   },
   "projects": [
     {
@@ -107,8 +113,8 @@
         "en": "Event-only visual state estimation and closed-loop flight"
       },
       "summary": {
-        "zh": "在受限机载算力下，将稀疏事件流转化为可用于控制的飞行状态反馈，连接事件光流、时序状态估计与稀疏控制解码器。",
-        "en": "Turning sparse event streams into useful flight-state feedback under onboard compute constraints. The system connects event optical flow, temporal state estimation, and a sparse control decoder."
+        "zh": "根据下视事件流在线重建地面的对数亮度地图，估计无人机的六自由度位姿。系统以 20 Hz 进行视觉几何校正，以 200 Hz 预测状态并更新控制指令。",
+        "en": "The UAV builds a log-intensity map of the ground online from a downward-facing event camera and estimates its 6-DoF pose. Visual corrections run at 20 Hz, while state prediction and flight control run at 200 Hz."
       },
       "role": {
         "zh": "第一作者研究",
@@ -127,15 +133,15 @@
       "category": "event",
       "illustration": "flight",
       "metric": {
-        "value": "4.49 cm",
+        "value": "0.860 cm",
         "label": {
-          "zh": "40 秒仿真八字飞行中的水平位置 RMSE",
-          "en": "horizontal position RMSE in a 40 s simulated figure-eight flight"
+          "zh": "Isaac Sim 仿真中，40 秒自主八字飞行的三维位置均方根误差（RMSE）",
+          "en": "3D position RMSE during a 40-second autonomous figure-eight flight in simulation"
         }
       },
       "details": {
-        "zh": "基于下视 Speck2f 的局部亮度归一化多点光流，每 50 ms 拟合四参数运动模型以恢复三轴尺度速度。冻结整数 SNN 前端，微调 Jetson 时序估计网络预测横滚、俯仰及三轴角速度，并将速度反馈接入仅有 11 个可调连接的稀疏解码器。\n\nIsaac Sim 实验中由真值姿态和角速度稳定内环，事件视觉提供平移反馈，最大高度误差为 5.77 cm。Jetson Orin 机载集成后，在地面地图定位反馈修正下完成实机八字飞行并返回起点。",
-        "en": "Locally brightness-normalized multipoint optical flow from a downward-facing Speck2f sensor fits a four-parameter motion model every 50 ms to recover three-axis scale velocity. A frozen integer SNN front end and a fine-tuned Jetson temporal estimator predict roll, pitch, and angular velocity. Velocity feedback feeds a sparse decoder with 11 tunable connections.\n\nIn Isaac Sim, ground-truth attitude and angular velocity stabilized the inner loop, while event vision provided translational feedback; maximum altitude error was 5.77 cm. After Jetson Orin integration, real figure-eight flight and return-to-start were demonstrated with ground-map localization feedback corrections."
+        "zh": "状态估计器通过最小化事件对比度残差求解位姿，再融合无人机动力学模型的预测结果和 All Eyes 脉冲神经网络（SNN）提供的角速度修正量。两次视觉校正之间，控制器根据预测状态调整飞行指令。\n\n在 Isaac Sim 中，无人机仅在初始化时使用一次真值，随后飞行不依赖 IMU 或在线真值反馈。30 秒悬停和 40 秒自主八字飞行的三维位置 RMSE 分别为 0.685 cm 和 0.860 cm。\n\n闭环控制系统已从 Isaac Sim 迁移到实机。机载 Jetson Orin 集成了 Speck2f 事件采集、地图定位和多点光流融合。",
+        "en": "We estimate pose by minimizing event contrast residuals. The estimator combines this pose with predictions from the UAV dynamics model and angular velocity corrections from the All Eyes spiking neural network (SNN). Between visual updates, the controller uses the predicted state to update its commands.\n\nIn Isaac Sim, the UAV used ground truth once for initialization, then flew without IMU input or further ground-truth feedback. The 3D position RMSE was 0.685 cm during a 30-second hover and 0.860 cm during a 40-second autonomous figure eight.\n\nWe transferred the closed-loop controller to a physical UAV and integrated Speck2f event capture, map-based localization, and multi-point optical flow fusion on a Jetson Orin."
       },
       "links": {
         "paper": "",

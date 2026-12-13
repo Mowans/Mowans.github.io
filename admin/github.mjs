@@ -1,4 +1,4 @@
-import {normalizeContent, renderSite, CV_PATH, MAX_PDF_BYTES} from './content.mjs?v=2';
+import {normalizeContent, renderSite, CV_FILES, MAX_PDF_BYTES} from './content.mjs?v=3';
 
 export const OWNER='Mowans';
 export const REPO='Mowans.github.io';
@@ -70,7 +70,10 @@ export class GitHubClient {
     const data=normalizeContent(input);
     if(!this.connected) throw new Error('请先连接 GitHub。');
     if(!snapshot?.head || !snapshot.tree) throw new Error('请先载入最新内容。');
-    if(pdfBytes && (!(pdfBytes instanceof Uint8Array) || pdfBytes.length>MAX_PDF_BYTES || new TextDecoder().decode(pdfBytes.subarray(0,5))!=='%PDF-')) throw new Error('简历文件无效。');
+    const files=Object.entries(pdfBytes instanceof Uint8Array ? {cv:pdfBytes} : pdfBytes ?? {});
+    for (const [key,bytes] of files) {
+      if(!Object.hasOwn(CV_FILES,key) || !(bytes instanceof Uint8Array) || bytes.length>MAX_PDF_BYTES || new TextDecoder().decode(bytes.subarray(0,5))!=='%PDF-') throw new Error('简历文件无效。');
+    }
     const html=renderSite(snapshot.template,data);
     onProgress('正在检查线上版本…');
     if(await this.head()!==snapshot.head) throw new ConflictError('仓库在编辑期间已更新。草稿仍已保留，请导出草稿，再载入最新内容并核对。');
@@ -80,10 +83,11 @@ export class GitHubClient {
       const blob=await this.request(`${ROOT}/git/blobs`,{method:'POST',body:{content,encoding:'utf-8'}});
       entries.push({path,mode:'100644',type:'blob',sha:blob.sha});
     }
-    if(pdfBytes){
-      onProgress('正在上传新简历…');
-      const blob=await this.request(`${ROOT}/git/blobs`,{method:'POST',body:{content:toBase64(pdfBytes),encoding:'base64'}});
-      entries.push({path:CV_PATH,mode:'100644',type:'blob',sha:blob.sha});
+    for(const [key,bytes] of files){
+      const {path,zh}=CV_FILES[key];
+      onProgress(`正在上传${zh}…`);
+      const blob=await this.request(`${ROOT}/git/blobs`,{method:'POST',body:{content:toBase64(bytes),encoding:'base64'}});
+      entries.push({path,mode:'100644',type:'blob',sha:blob.sha});
     }
     const tree=await this.request(`${ROOT}/git/trees`,{method:'POST',body:{base_tree:snapshot.tree,tree:entries}});
     const commit=await this.request(`${ROOT}/git/commits`,{method:'POST',body:{message:`Update homepage content (${data.updatedAt.slice(0,10)})`,tree:tree.sha,parents:[snapshot.head]}});

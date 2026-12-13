@@ -1,4 +1,7 @@
-export const CV_PATH = 'assets/Junyao_Huang_CV.pdf';
+export const CV_FILES = {
+  cv: {path:'assets/Junyao_Huang_CV.pdf', lang:'zh-CN', zh:'中文简历', en:'Chinese CV'},
+  cvEn: {path:'assets/Junyao_Huang_CV_EN.pdf', lang:'en', zh:'英文简历', en:'English CV'}
+};
 export const MAX_PDF_BYTES = 10 * 1024 * 1024;
 export const STATUSES = {
   under_review: ['审稿中', 'Under review'], phase1: ['已通过 Phase 1', 'Passed Phase 1'],
@@ -57,10 +60,14 @@ export function normalizeContent(input, {draft=false}={}) {
       links:Object.fromEntries(['paper','code','project','video'].map(key=>[key,draft?text(p.links?.[key]??'','链接',2000):safeURL(p.links?.[key] ?? '')]))
     };
   });
-  return {schemaVersion:1,revision:input.revision,updatedAt:input.updatedAt,
-    cv:{path:CV_PATH,fileName:text(input.cv?.fileName ?? 'Junyao_Huang_CV.pdf','简历文件名',200),
-      updatedAt:text(input.cv?.updatedAt ?? input.updatedAt,'简历更新时间',80),
-      size:Number.isSafeInteger(input.cv?.size) && input.cv.size >= 0 && input.cv.size <= MAX_PDF_BYTES ? input.cv.size : 0},projects};
+  const resumes={};
+  for(const [key,{path}] of Object.entries(CV_FILES)){
+    const file=input[key];
+    resumes[key]={path,fileName:text(file?.fileName ?? path.split('/').pop(),'简历文件名',200),
+      updatedAt:text(file?.updatedAt ?? input.updatedAt,'简历更新时间',80),
+      size:Number.isSafeInteger(file?.size) && file.size >= 0 && file.size <= MAX_PDF_BYTES ? file.size : 0};
+  }
+  return {schemaVersion:1,revision:input.revision,updatedAt:input.updatedAt,...resumes,projects};
 }
 export function escapeHTML(value) { return String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const bi = value => `<span lang="en">${escapeHTML(value.en || value.zh)}</span><span lang="zh-CN">${escapeHTML(value.zh || value.en)}</span>`;
@@ -115,9 +122,10 @@ export function renderSite(template, input) {
   const zh = new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',timeZone:'Asia/Shanghai'}).format(date);
   html = replaceRegion(html,'research-date',bi({en:`Research statuses updated ${en}. Illustrations are conceptual schematics.`,zh:`研究状态更新于 ${zh}。配图为方法示意图。`}));
   html = replaceRegion(html,'footer-date',bi({en:`Updated ${en}`,zh:`更新于 ${zh}`}));
-  const cvLink = /href="assets\/Junyao_Huang_CV\.pdf(?:\?[^"<>]*)?"/g;
-  if ([...html.matchAll(cvLink)].length!==1) fail('简历下载链接已变化，请重新载入最新内容。');
-  html=html.replace(cvLink,`href="${CV_PATH}?v=${encodeURIComponent(data.cv.updatedAt)}"`);
+  const downloads=Object.entries(CV_FILES).map(([key,file])=>
+    `<a class="button cv-download" hreflang="${file.lang}" href="${file.path}?v=${encodeURIComponent(data[key].updatedAt)}" download type="application/pdf"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>${bi(file)}<span class="file-tag">PDF</span></a>`
+  ).join('\n');
+  html=replaceRegion(html,'cv-links',downloads);
   if(new TextEncoder().encode(html).length>900000) fail('生成的网页过大，请精简项目文字后重试。');
   return html;
 }
