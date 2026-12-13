@@ -52,6 +52,7 @@ export function normalizeContent(input, {draft=false}={}) {
     const customStatus = bilingual(p.customStatus, '自定义状态', 120, !draft && p.status === 'custom');
     return {
       id:p.id, visible:p.visible !== false, title:bilingual(p.title, `${label}标题`, 240, !draft),
+      paperTitle:text(p.paperTitle ?? '', '论文题目', 500),
       summary:bilingual(p.summary, `${label}简介`, 3000, !draft), role:bilingual(p.role,'作者或职责',200),
       period:bilingual(p.period,'项目时间',120), status:p.status, venue:text(p.venue ?? '', '会议或期刊',120),
       customStatus, category:p.category, illustration:p.illustration,
@@ -91,12 +92,15 @@ function renderProject(project, i) {
   const art = ILLUSTRATIONS[project.illustration];
   const labels = {paper:['论文','Paper'],code:['代码','Code'],project:['项目','Project'],video:['视频','Video']};
   const video=renderVideo(project);
+  const paperTitle=project.paperTitle
+    ? `<p class="paper-title"><span class="paper-label">${bi({zh:'论文题目',en:'Paper'})}</span><cite lang="en">${escapeHTML(project.paperTitle)}</cite></p>`
+    : '';
   const links = Object.entries(project.links).filter(([key,url])=>url&&!(key==='video'&&video)).map(([key,url])=>`<a class="text-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${bi({zh:labels[key][0],en:labels[key][1]})}<svg class="icon small"><use href="#arrow"/></svg></a>`).join('');
   return `<article class="research-item" data-topics="${project.category}" id="project-${project.id}">
     <div class="research-visual ${art[1]}"><img src="assets/${art[0]}" width="280" height="196" alt="${art[2]}"><span class="visual-label">${String(i+1).padStart(2,'0')} / ${escapeHTML(CATEGORIES[project.category][1].toUpperCase())}</span></div>
     <div class="research-content">
       <div class="research-meta"><span class="status-pill${project.status==='phase1'?' warm':['in_preparation','in_progress','custom'].includes(project.status)?' neutral':''}">${project.venue?escapeHTML(project.venue)+' <span>·</span> ':''}${bi(statusLabel(project))}</span><span class="date">${bi(project.period)}</span></div>
-      <h3>${bi(project.title)}</h3><p class="author">${bi(project.role)}</p><p>${bi(project.summary)}</p>
+      <h3>${bi(project.title)}</h3>${paperTitle}<p class="author">${bi(project.role)}</p><p>${bi(project.summary)}</p>
       ${project.metric.value?`<div class="result-line"><strong>${escapeHTML(project.metric.value)}</strong>${bi(project.metric.label)}</div>`:''}
       ${project.details.zh||project.details.en?`<details><summary>${bi({zh:'方法与实验',en:'Method & evaluation'})}<svg class="icon"><use href="#plus"/></svg></summary><div class="detail-body"><div lang="en">${paragraphs(project.details,'en')}</div><div lang="zh-CN">${paragraphs(project.details,'zh')}</div></div></details>`:''}
       ${video}
@@ -138,5 +142,5 @@ export async function validatePDF(file) {
 }
 export function newProject(id) {
   const blank = () => ({zh:'',en:''});
-  return {id,visible:true,title:blank(),summary:blank(),role:blank(),period:blank(),status:'in_progress',venue:'',customStatus:blank(),category:'learning',illustration:'general',metric:{value:'',label:blank()},details:blank(),links:{paper:'',code:'',project:'',video:''}};
+  return {id,visible:true,title:blank(),paperTitle:'',summary:blank(),role:blank(),period:blank(),status:'in_progress',venue:'',customStatus:blank(),category:'learning',illustration:'general',metric:{value:'',label:blank()},details:blank(),links:{paper:'',code:'',project:'',video:''}};
 }

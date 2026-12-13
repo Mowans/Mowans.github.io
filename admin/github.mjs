@@ -1,4 +1,4 @@
-import {normalizeContent, renderSite, CV_FILES, MAX_PDF_BYTES} from './content.mjs?v=3';
+import {normalizeContent, renderSite, CV_FILES, MAX_PDF_BYTES} from './content.mjs?v=4';
 
 export const OWNER='Mowans';
 export const REPO='Mowans.github.io';
