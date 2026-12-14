@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "revision": "paper-titles-20261213",
-  "updatedAt": "2026-12-13T10:01:05Z",
+  "revision": "4fc24c40-db6c-49ac-a3c4-55d0b8912372",
+  "updatedAt": "2026-12-14T03:23:28.870Z",
   "cv": {
     "path": "assets/Junyao_Huang_CV.pdf",
     "fileName": "个人简历.pdf",
-    "updatedAt": "2026-12-13T06:18:57Z",
-    "size": 398264
+    "updatedAt": "2026-12-14T03:23:28.870Z",
+    "size": 397494
   },
   "cvEn": {
     "path": "assets/Junyao_Huang_CV_EN.pdf",
     "fileName": "Junyao_Huang_Robotics_Resume_EN.pdf",
-    "updatedAt": "2026-12-13T06:18:57Z",
-    "size": 143223
+    "updatedAt": "2026-12-14T03:23:28.870Z",
+    "size": 142432
   },
   "projects": [
     {
