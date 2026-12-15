@@ -83,7 +83,7 @@ function renderVideo(project) {
   if(!href || !/\.mp4$/i.test(new URL(href).pathname)) return '';
   const media={
     'https://mowans.github.io/assets/EventFlow_ICRA27_Submission.mp4':{poster:'assets/eventflow-poster.jpg',width:1280,height:766,duration:'2:56'},
-    'https://mowans.github.io/assets/completion_frontier_90s_clean.mp4':{poster:'assets/completion-frontier-poster.jpg',width:1920,height:1080,duration:'1:30'}
+    'https://mowans.github.io/assets/CF-VOI_promo_1080p_subtitled.mp4':{poster:'assets/cf-voi-promo-poster.jpg',width:1920,height:1080,duration:'3:33'}
   }[href];
   const caption=`project-${project.id}-video-caption`;
   return `<figure class="project-video"><video controls playsinline preload="none"${media?` poster="${media.poster}" width="${media.width}" height="${media.height}"`:''} aria-labelledby="${caption}"><source src="${escapeHTML(href)}" type="video/mp4">${bi({zh:'浏览器不支持播放此视频，请使用下方链接打开。',en:'Your browser does not support this video. Use the link below to open it.'})}</video><figcaption id="${caption}"><span>${bi({zh:'项目视频',en:'Project video'})}${media?` <span class="video-duration">${media.duration}</span>`:''}</span><a href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer">${bi({zh:'在新窗口播放 ↗',en:'Open video ↗'})}</a></figcaption></figure>`;

@@ -1,5 +1,5 @@
-import {STATUSES,CATEGORIES,CV_FILES,newProject,normalizeContent,renderSite,statusLabel,validatePDF,escapeHTML} from './content.mjs?v=4';
-import {GitHubClient,ConflictError,UncertainError,SITE} from './github.mjs?v=4';
+import {STATUSES,CATEGORIES,CV_FILES,newProject,normalizeContent,renderSite,statusLabel,validatePDF,escapeHTML} from './content.mjs?v=5';
+import {GitHubClient,ConflictError,UncertainError,SITE} from './github.mjs?v=5';
 
 if(window.top!==window.self){document.body.textContent='请在独立窗口中打开主页管理页面。';throw new Error('Framing disabled');}
 const $=selector=>document.querySelector(selector);

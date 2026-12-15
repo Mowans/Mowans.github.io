@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": "96c711a9-ea15-4d74-a00c-98f65a22b6b0",
-  "updatedAt": "2026-12-14T14:08:24.032Z",
+  "revision": "aaai-subtitled-20261215",
+  "updatedAt": "2026-12-15T14:50:56.115Z",
   "cv": {
     "path": "assets/Junyao_Huang_CV.pdf",
     "fileName": "个人简历.pdf",
@@ -58,7 +58,7 @@
         "paper": "",
         "code": "",
         "project": "",
-        "video": "https://mowans.github.io/assets/completion_frontier_90s_clean.mp4"
+        "video": "https://mowans.github.io/assets/CF-VOI_promo_1080p_subtitled.mp4"
       }
     },
     {
